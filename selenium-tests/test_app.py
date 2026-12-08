@@ -5,9 +5,6 @@ import xmlrunner
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 
 class TodoAppTest(unittest.TestCase):
@@ -15,29 +12,33 @@ class TodoAppTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        cls.app_url = os.environ.get('APP_URL', 'http://todo-app:3000')
+        selenium_url = os.environ.get('SELENIUM_URL', 'http://selenium-chrome:4444/wd/hub')
+
         chrome_options = Options()
         chrome_options.add_argument('--headless')
         chrome_options.add_argument('--no-sandbox')
         chrome_options.add_argument('--disable-dev-shm-usage')
-        chrome_options.add_argument('--disable-gpu')
-
-        cls.app_url = os.environ.get('APP_URL', 'http://todo-app:3000')
-        cls.driver = webdriver.Chrome(options=chrome_options)
-        cls.driver.implicitly_wait(10)
 
         max_retries = 15
         for i in range(max_retries):
             try:
+                cls.driver = webdriver.Remote(
+                    command_executor=selenium_url,
+                    options=chrome_options
+                )
+                cls.driver.implicitly_wait(10)
                 cls.driver.get(cls.app_url)
                 break
             except Exception:
                 if i == max_retries - 1:
                     raise
-                time.sleep(2)
+                time.sleep(3)
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
+        if hasattr(cls, 'driver'):
+            cls.driver.quit()
 
     def test_01_page_title(self):
         """Test 1: Verify the page title is correct."""
