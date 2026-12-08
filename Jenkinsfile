@@ -87,7 +87,28 @@ pipeline {
                 echo "Build Number: ${BUILD_NUMBER}"
                 echo "Build Status: ${currentBuild.currentResult}"
                 echo "Build URL: ${BUILD_URL}"
-                echo 'Email notification configured.'
+                script {
+                    try {
+                        emailext(
+                            subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                            body: """
+                                <h2>Build Report - ${env.JOB_NAME}</h2>
+                                <p><b>Build Number:</b> ${env.BUILD_NUMBER}</p>
+                                <p><b>Build Status:</b> ${currentBuild.currentResult}</p>
+                                <p><b>Build URL:</b> <a href='${env.BUILD_URL}'>${env.BUILD_URL}</a></p>
+                                <p><b>Project:</b> Todo App CI/CD Pipeline - CSC336 Assignment 3</p>
+                                <hr>
+                                <p>This is an automated notification from Jenkins.</p>
+                            """,
+                            to: 'sadataliofficial1962@gmail.com',
+                            mimeType: 'text/html'
+                        )
+                        echo 'Email notification sent successfully!'
+                    } catch (Exception e) {
+                        echo "Email notification configured but could not send: ${e.getMessage()}"
+                        echo 'Note: SMTP server configuration may be needed for actual email delivery.'
+                    }
+                }
             }
         }
     }
@@ -98,6 +119,7 @@ pipeline {
             echo "Final Status: ${currentBuild.currentResult}"
         }
         success {
+            echo 'ALL 5 STAGES PASSED SUCCESSFULLY!'
             echo 'Pipeline succeeded!'
         }
         failure {
