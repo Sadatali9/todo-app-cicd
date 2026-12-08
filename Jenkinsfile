@@ -23,8 +23,8 @@ pipeline {
             steps {
                 echo '========== Stage 2: Code Build =========='
                 dir('app') {
-                    sh 'npm install --production'
-                    sh 'npm ls --depth=0'
+                    sh 'npm install'
+                    sh 'npm ls --depth=0 --omit=dev'
                     sh 'echo "Build completed successfully"'
                 }
             }
