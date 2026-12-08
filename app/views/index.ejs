@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App - CSC336</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 { text-align: center; color: #333; margin-bottom: 20px; }
+    .add-form { display: flex; gap: 10px; margin-bottom: 20px; }
+    .add-form input[type="text"] {
+      flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 6px;
+      font-size: 16px;
+    }
+    .add-form button {
+      padding: 12px 24px; background: #4CAF50; color: white; border: none;
+      border-radius: 6px; cursor: pointer; font-size: 16px;
+    }
+    .add-form button:hover { background: #45a049; }
+    .task-list { list-style: none; }
+    .task-item {
+      background: white; padding: 15px; margin-bottom: 10px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .task-item.completed span { text-decoration: line-through; color: #888; }
+    .task-actions { display: flex; gap: 8px; }
+    .btn-toggle {
+      padding: 6px 12px; background: #2196F3; color: white; border: none;
+      border-radius: 4px; cursor: pointer;
+    }
+    .btn-delete {
+      padding: 6px 12px; background: #f44336; color: white; border: none;
+      border-radius: 4px; cursor: pointer;
+    }
+    .empty { text-align: center; color: #888; padding: 20px; }
+    .count { text-align: center; color: #666; margin-top: 15px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="app-title">Todo App</h1>
+    <form class="add-form" action="/add" method="POST">
+      <input type="text" name="title" id="task-input" placeholder="Enter a new task..." required>
+      <button type="submit" id="add-btn">Add Task</button>
+    </form>
+    <ul class="task-list" id="task-list">
+      <% if (tasks.length === 0) { %>
+        <li class="empty" id="empty-msg">No tasks yet. Add one above!</li>
+      <% } else { %>
+        <% tasks.forEach(task => { %>
+          <li class="task-item <%= task.completed ? 'completed' : '' %>">
+            <span class="task-title"><%= task.title %></span>
+            <div class="task-actions">
+              <form action="/toggle/<%= task._id %>" method="POST" style="display:inline;">
+                <button type="submit" class="btn-toggle">
+                  <%= task.completed ? 'Undo' : 'Done' %>
+                </button>
+              </form>
+              <form action="/delete/<%= task._id %>" method="POST" style="display:inline;">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            </div>
+          </li>
+        <% }) %>
+      <% } %>
+    </ul>
+    <p class="count">Total tasks: <%= tasks.length %></p>
+  </div>
+</body>
+</html>
